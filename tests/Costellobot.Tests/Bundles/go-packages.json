@@ -2,55 +2,205 @@
   "$schema": "https://raw.githubusercontent.com/justeat/httpclient-interception/main/src/HttpClientInterception/Bundles/http-request-bundle-schema.json",
   "id": "go-packages",
   "version": 1,
-  "comment": "HTTP bundle for Go Packages.",
+  "comment": "HTTP bundle for the Go module proxy.",
   "items": [
     {
-      "comment": "The owners of the go-cmp module.",
-      "uri": "https://pkg.go.dev/v1beta/package/github.com/google/go-cmp/cmp?version=v0.7.0",
+      "comment": "A module hosted in GitHub.",
+      "uri": "https://proxy.golang.org/github.com/google/go-cmp/@v/v0.7.0.info",
       "method": "GET",
       "contentFormat": "json",
       "contentJson": {
-        "modulePath": "github.com/google/go-cmp",
-        "version": "v0.7.0",
-        "isLatest": true,
-        "isStandardLibrary": false,
-        "goos": "all",
-        "goarch": "all",
-        "path": "github.com/google/go-cmp/cmp",
-        "name": "cmp",
-        "synopsis": "Package cmp determines equality of values.",
-        "isRedistributable": true
+        "Version": "v0.7.0",
+        "Time": "2025-01-14T18:15:44Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/google/go-cmp",
+          "Hash": "9b12f366a942ebc7254abc7f32ca05068b455fb7",
+          "Ref": "refs/tags/v0.7.0"
+        }
       }
     },
     {
-      "comment": "The owners of the yaml module.",
-      "uri": "https://pkg.go.dev/v1beta/package/go.yaml.in/yaml/v3?version=v3.0.4",
+      "comment": "A module with a vanity import path that consists solely of a domain.",
+      "uri": "https://proxy.golang.org/go4.org/@v/v0.0.0-20261028031214-ed6929a230fe.info",
       "method": "GET",
       "contentFormat": "json",
       "contentJson": {
-        "modulePath": "go.yaml.in/yaml/v3",
-        "version": "v3.0.4",
-        "isLatest": false,
-        "isStandardLibrary": false,
-        "goos": "all",
-        "goarch": "all",
-        "path": "go.yaml.in/yaml/v3",
-        "name": "yaml",
-        "synopsis": "Package yaml implements YAML support for the Go language.",
-        "isRedistributable": true
+        "Version": "v0.0.0-20261028031214-ed6929a230fe",
+        "Time": "2026-10-28T03:12:14Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/go4org/go4",
+          "Hash": "ed6929a230fe762445b91970e6ca89efeb1bb8e5"
+        }
       }
     },
     {
-      "comment": "A Go package that does not exist",
-      "uri": "https://pkg.go.dev/v1beta/package/foo?version=v1.0.0",
+      "comment": "A module hosted in GitHub with upper-case characters in its path.",
+      "uri": "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.5.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.5.0",
+        "Time": "2025-03-18T01:49:32Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/BurntSushi/toml",
+          "Hash": "d97def528e83313822a9f98946334ffccd542bdf",
+          "Ref": "refs/tags/v1.5.0"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path hosted in GitHub.",
+      "uri": "https://proxy.golang.org/go.opentelemetry.io/otel/@v/v1.37.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.37.0",
+        "Time": "2025-06-25T06:41:12Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/open-telemetry/opentelemetry-go",
+          "Hash": "69e81088ad40f45a0764597326722dea8f3f00a8",
+          "Ref": "refs/tags/v1.37.0"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path hosted in a sub-directory of a repository in GitHub.",
+      "uri": "https://proxy.golang.org/go.opentelemetry.io/otel/sdk/metric/@v/v1.37.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.37.0",
+        "Time": "2025-06-25T06:41:12Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/open-telemetry/opentelemetry-go",
+          "Subdir": "sdk/metric",
+          "Hash": "69e81088ad40f45a0764597326722dea8f3f00a8",
+          "Ref": "refs/tags/sdk/metric/v1.37.0"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path hosted in a different GitHub repository to its path.",
+      "uri": "https://proxy.golang.org/go.yaml.in/yaml/v3/@v/v3.0.4.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v3.0.4",
+        "Time": "2025-06-29T14:09:51Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/yaml/go-yaml",
+          "Hash": "c3552c15f996075a7634df5159d9161c67bf3d76",
+          "Ref": "refs/tags/v3.0.4"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path not hosted in GitHub.",
+      "uri": "https://proxy.golang.org/golang.org/x/sys/@v/v0.35.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v0.35.0",
+        "Time": "2025-08-06T21:03:43Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://go.googlesource.com/sys",
+          "Hash": "5b936e1f126baa13682eff91c2e4d5d9e3a0b71d",
+          "Ref": "refs/tags/v0.35.0"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path that claims an origin in GitHub that is not a repository.",
+      "uri": "https://proxy.golang.org/example.com/owner-only/@v/v1.0.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.0.0",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/some-owner"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path that claims an origin in GitHub over an insecure scheme.",
+      "uri": "https://proxy.golang.org/example.com/insecure/@v/v1.0.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.0.0",
+        "Origin": {
+          "VCS": "git",
+          "URL": "http://github.com/some-owner/some-repo"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path that claims an origin on a host that only looks like GitHub.",
+      "uri": "https://proxy.golang.org/example.com/lookalike/@v/v1.0.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.0.0",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com.example.com/some-owner/some-repo"
+        }
+      }
+    },
+    {
+      "comment": "A module with a vanity import path that has no origin recorded.",
+      "uri": "https://proxy.golang.org/example.com/no-origin/@v/v1.0.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.0.0",
+        "Time": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "comment": "A module in GitHub that has no origin recorded.",
+      "uri": "https://proxy.golang.org/github.com/some-owner/no-origin/@v/v1.0.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v1.0.0",
+        "Time": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "comment": "A module where the version returned does not match the version requested.",
+      "uri": "https://proxy.golang.org/example.com/mismatch/@v/v1.0.0.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v2.0.0",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/some-owner/some-repo"
+        }
+      }
+    },
+    {
+      "comment": "A module that has been removed from the proxy.",
+      "uri": "https://proxy.golang.org/github.com/some-owner/removed/@v/v1.0.0.info",
+      "method": "GET",
+      "status": "410",
+      "contentString": "not found: github.com/some-owner/removed@v1.0.0: module has been removed"
+    },
+    {
+      "comment": "A module that does not exist.",
+      "uri": "https://proxy.golang.org/github.com/some-owner/not-found/@v/v1.0.0.info",
       "method": "GET",
       "status": "404",
-      "contentFormat": "json",
-      "contentJson": {
-        "code": 404,
-        "message": "not found",
-        "fixes": null
-      }
+      "contentString": "not found: github.com/some-owner/not-found@v1.0.0: invalid version: unknown revision v1.0.0"
     }
   ]
 }
