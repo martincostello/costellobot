@@ -129,8 +129,9 @@ public sealed partial class GoPackageRegistry(
         // See https://go.dev/ref/mod#go-mod-file-ident for the valid characters.
         var parts = id.Split('/');
 
-        if (parts.Length < 2 ||
-            !parts[0].Contains('.', StringComparison.Ordinal) ||
+        // A module path may consist solely of a domain (e.g. "go4.org"), so
+        // the only requirement of the first element is that it contains a dot.
+        if (!parts[0].Contains('.', StringComparison.Ordinal) ||
             !parts.All(static (part) => IsValidName(part, allowPlus: false)) ||
             !IsValidName(version, allowPlus: true))
         {

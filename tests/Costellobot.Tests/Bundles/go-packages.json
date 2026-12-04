@@ -21,6 +21,21 @@
       }
     },
     {
+      "comment": "A module with a vanity import path that consists solely of a domain.",
+      "uri": "https://proxy.golang.org/go4.org/@v/v0.0.0-20261028031214-ed6929a230fe.info",
+      "method": "GET",
+      "contentFormat": "json",
+      "contentJson": {
+        "Version": "v0.0.0-20261028031214-ed6929a230fe",
+        "Time": "2026-10-28T03:12:14Z",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/go4org/go4",
+          "Hash": "ed6929a230fe762445b91970e6ca89efeb1bb8e5"
+        }
+      }
+    },
+    {
       "comment": "A module hosted in GitHub with upper-case characters in its path.",
       "uri": "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.5.0.info",
       "method": "GET",
