@@ -45,7 +45,7 @@ public static class DependencyHelpers
             DependencyEcosystem.GitHubActions => ("GitHub Actions", GitHubUrl(id), GitHubStyles),
             DependencyEcosystem.GitHubRelease => ("GitHub", GitHubUrl(id), GitHubStyles),
             DependencyEcosystem.GitSubmodule => ("Git Submodule", id, GitHubStyles),
-            DependencyEcosystem.GoModules => ("Go Modules", string.Empty, GoStyles),
+            DependencyEcosystem.GoModules => ("Go Modules", id.StartsWith("github.com/", StringComparison.Ordinal) ? GitHubUrl(id["github.com/".Length..]) : string.Empty, GoStyles),
             DependencyEcosystem.Html => ("cdnjs", CdnjsUrl($"/libraries/{CdnjsLibraryName(id)}"), HtmlStyles),
             DependencyEcosystem.Maven => ("Maven", MavenCentralUrl($"/namespace/{id}"), MavenStyles),
             DependencyEcosystem.Npm => ("npm", NpmUrl($"~{id}"), NpmStyles),
