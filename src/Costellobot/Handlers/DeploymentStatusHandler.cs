@@ -255,7 +255,7 @@ public sealed partial class DeploymentStatusHandler(
         }
     }
 
-    private async Task<(string? Ref, string? Diff)> GetRefAndDiffForCommitFromPullRequestAsync(
+    private async Task<(string? Ref, string? DiffUrl)> GetRefAndDiffUrlForCommitFromPullRequestAsync(
         RepositoryId repository,
         string sha,
         CancellationToken cancellationToken)
@@ -281,9 +281,7 @@ public sealed partial class DeploymentStatusHandler(
             }
 #pragma warning restore CA1873
 
-            var diff = await GetDiffAsync(pullRequest.Url, cancellationToken);
-
-            return (reference, diff);
+            return (reference, pullRequest.Url);
         }
 
         return default;
@@ -350,7 +348,7 @@ public sealed partial class DeploymentStatusHandler(
                 return false;
             }
 
-            (string? reference, string? diff) = await GetRefAndDiffForCommitFromPullRequestAsync(
+            (string? reference, string? diffUrl) = await GetRefAndDiffUrlForCommitFromPullRequestAsync(
                 repository,
                 commit.Sha,
                 cancellationToken);
@@ -359,7 +357,7 @@ public sealed partial class DeploymentStatusHandler(
                 repository,
                 reference,
                 commit,
-                diff,
+                async (token) => diffUrl is null ? null : await GetDiffAsync(diffUrl, token),
                 cancellationToken);
 
             if (!isTrustedCommit)

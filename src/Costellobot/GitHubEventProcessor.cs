@@ -46,11 +46,9 @@ public sealed partial class GitHubEventProcessor(
 
         var rawHeaders = GetHeadersToLog(headers);
 
-        JsonElement? rawPayload = null;
-
         if (connections.HasConnections)
         {
-            rawPayload = await BroadcastLogAsync(rawHeaders, body, cancellationToken);
+            await BroadcastLogAsync(rawHeaders, body, cancellationToken);
         }
 
         var webhookHeaders = WebhookHeaders.Parse(headers);
@@ -63,11 +61,7 @@ public sealed partial class GitHubEventProcessor(
         {
             Log.ReceivedWebhook(logger, webhookHeaders.Delivery);
 
-            GitHubEvent payload = rawPayload is { } parsed
-                ? new(webhookHeaders, webhookEvent, rawHeaders, body, parsed)
-                : new(webhookHeaders, webhookEvent, rawHeaders, body);
-
-            await handler.HandleAsync(payload, cancellationToken);
+            await handler.HandleAsync(new(webhookHeaders, webhookEvent, rawHeaders, body), cancellationToken);
 
             Log.ProcessedWebhook(logger, webhookHeaders.Delivery);
         }
@@ -105,7 +99,7 @@ public sealed partial class GitHubEventProcessor(
         return webhookHeaders;
     }
 
-    private async Task<JsonElement?> BroadcastLogAsync(
+    private async Task BroadcastLogAsync(
         IDictionary<string, string> headers,
         string body,
         CancellationToken cancellationToken)
@@ -118,13 +112,10 @@ public sealed partial class GitHubEventProcessor(
             var document = JsonElement.Parse(body);
 
             await hub.Clients.All.SendAsync(WebhookClientMethods.Webhook, headers, document, cancellationToken);
-
-            return document;
         }
         catch (Exception)
         {
             // Swallow exception
-            return null;
         }
     }
 

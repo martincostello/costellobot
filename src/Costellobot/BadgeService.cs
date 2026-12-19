@@ -166,12 +166,8 @@ public sealed partial class BadgeService(
         var installationId = GetInstallationId(repository.Owner);
         var client = factory.CreateForInstallation(installationId);
 
-        int count = 0;
-
-        foreach (var type in AlertTypes)
-        {
-            count += await GetAlertsAsync(client, repository, type);
-        }
+        var counts = await Task.WhenAll(AlertTypes.Select((type) => GetAlertsAsync(client, repository, type)));
+        int count = counts.Sum();
 
         string color = count is 0 ? "brightgreen" : "red";
 

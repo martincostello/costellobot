@@ -77,7 +77,7 @@ public sealed partial class GitHubEventHandler(
             throw;
         }
 
-        queue.Enqueue(payload);
+        queue.Enqueue(ReceivedWebhook.Create(payload));
     }
 
     private ServiceBusSender EnsureSender()
