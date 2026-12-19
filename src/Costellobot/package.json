@@ -20,13 +20,13 @@
   "author": "martincostello",
   "license": "Apache-2.0",
   "dependencies": {
-    "@grafana/faro-web-sdk": "2.16.1",
-    "@grafana/faro-web-tracing": "2.16.1",
+    "@grafana/faro-web-sdk": "2.18.0",
+    "@grafana/faro-web-tracing": "2.18.0",
     "@microsoft/signalr": "10.0.11",
     "moment": "2.31.0"
   },
   "devDependencies": {
-    "@babel/core": "8.1.7",
+    "@babel/core": "8.1.8",
     "@babel/preset-env": "8.1.5",
     "@eslint/eslintrc": "3.3.7",
     "@eslint/js": "10.0.1",
@@ -45,7 +45,7 @@
     "ts-loader": "10.0.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
-    "webpack": "5.113.0",
+    "webpack": "5.114.1",
     "webpack-cli": "7.3.3",
     "webpack-remove-empty-scripts": "1.1.1"
   },
