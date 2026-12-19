@@ -44,6 +44,7 @@
     "stylelint-config-standard": "41.1.0",
     "ts-loader": "10.0.0",
     "typescript": "6.0.3",
+    "typescript-native": "npm:typescript@7.1.2",
     "vitest": "5.1.2",
     "webpack": "5.114.1",
     "webpack-cli": "7.3.3",
@@ -65,5 +66,10 @@
     "extends": [
       "stylelint-config-standard"
     ]
+  },
+  "overrides": {
+    "ts-loader": {
+      "typescript": "$typescript"
+    }
   }
 }
