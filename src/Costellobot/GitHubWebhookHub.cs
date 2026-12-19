@@ -24,7 +24,7 @@ public class GitHubWebhookHub(
 
             foreach (var @event in webhooks.History())
             {
-                await Clients.Caller.SendAsync(WebhookClientMethods.Webhook, @event.RawHeaders, @event.RawPayload, Context.ConnectionAborted);
+                await Clients.Caller.SendAsync(WebhookClientMethods.Webhook, @event.Headers, @event.ParsePayload(), Context.ConnectionAborted);
             }
         }
         catch (Exception)

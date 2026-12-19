@@ -63,7 +63,7 @@ public sealed partial class GitCommitAnalyzer(
         foreach ((var prefix, var suffix) in VersionPatterns)
         {
             var pattern = string.Concat(prefix, escapedName, suffix);
-            var match = RegexCache.GetOrAdd(pattern, RegexOptions.Multiline, RegexTimeout).Match(commitMessage);
+            var match = Regex.Match(commitMessage, pattern, RegexOptions.Multiline, RegexTimeout);
             var group = match.Groups["to"];
 
             if (group.Success)
@@ -80,10 +80,10 @@ public sealed partial class GitCommitAnalyzer(
         RepositoryId repository,
         string? reference,
         GitHubCommit commit,
-        string? diff,
+        Func<CancellationToken, Task<string?>> diff,
         CancellationToken cancellationToken)
     {
-        return await GetDependencyTrustAsync(
+        return await GetDependencyTrustCoreAsync(
             repository,
             reference,
             commit.Sha,
@@ -100,34 +100,23 @@ public sealed partial class GitCommitAnalyzer(
         string? diff,
         CancellationToken cancellationToken)
     {
-        var ecosystem = ParseEcosystem(reference);
-
-        if (ecosystem is DependencyEcosystem.Unknown or DependencyEcosystem.Unsupported)
-        {
-            return (ecosystem, new Dictionary<string, (bool Trusted, string? Version)>(0));
-        }
-
-        var dependencies = await GetDependencyTrustAsync(
+        return await GetDependencyTrustCoreAsync(
             repository,
             reference,
             sha,
             commitMessage,
-            diff,
-            ecosystem,
-            stopAfterFirstUntrustedDependency: false,
+            (_) => Task.FromResult(diff),
             cancellationToken);
-
-        return (ecosystem, dependencies);
     }
 
     public async Task<bool> IsTrustedDependencyUpdateAsync(
         RepositoryId repository,
         string? reference,
         GitHubCommit commit,
-        string? diff,
+        Func<CancellationToken, Task<string?>> diff,
         CancellationToken cancellationToken)
     {
-        return await IsTrustedDependencyUpdateAsync(
+        return await IsTrustedDependencyUpdateCoreAsync(
             repository,
             reference,
             commit.Sha,
@@ -144,35 +133,13 @@ public sealed partial class GitCommitAnalyzer(
         string? diff,
         CancellationToken cancellationToken)
     {
-        var ecosystem = ParseEcosystem(reference);
-
-        if (ecosystem is DependencyEcosystem.Unknown or DependencyEcosystem.Unsupported)
-        {
-            return false;
-        }
-
-        var dependencies = await GetDependencyTrustAsync(
+        return await IsTrustedDependencyUpdateCoreAsync(
             repository,
             reference,
             sha,
             commitMessage,
-            diff,
-            ecosystem,
-            stopAfterFirstUntrustedDependency: true,
+            (_) => Task.FromResult(diff),
             cancellationToken);
-
-        bool isTrusted = dependencies.Count > 0 && dependencies.Values.All((p) => p.Trusted);
-
-        if (isTrusted)
-        {
-            Log.TrustedDependenciesUpdated(
-                logger,
-                sha,
-                repository,
-                dependencies.Count);
-        }
-
-        return isTrusted;
     }
 
     internal static List<DependencyUpdate> ParseDependencies(string commitMessage)
@@ -426,19 +393,23 @@ public sealed partial class GitCommitAnalyzer(
         return parsed;
     }
 
-    private static string? TryGetDependencyVersion(
+    private static async Task<string?> TryGetDependencyVersionAsync(
         DependencyEcosystem ecosystem,
         string dependency,
         string commitMessage,
-        string? diff)
+        Func<Task<string?>> getDiff)
     {
+        if (TryParseVersionNumber(commitMessage, dependency, out var version))
+        {
+            return version;
+        }
+
         // See https://github.com/dependabot/dependabot-core/issues/8217.
         // Use the Git diff for the commit and try to parse it to get
         // the version of the dependency that was updated if it could not
         // otherwise be determined.
-        if (!TryParseVersionNumber(commitMessage, dependency, out var version) &&
-            ecosystem is DependencyEcosystem.NuGet or DependencyEcosystem.Npm or DependencyEcosystem.PyPI &&
-            !string.IsNullOrEmpty(diff) &&
+        if (ecosystem is DependencyEcosystem.NuGet or DependencyEcosystem.Npm or DependencyEcosystem.PyPI &&
+            await getDiff() is { Length: > 0 } diff &&
             GitDiffParser.TryParseUpdatedPackages(diff, ecosystem, out var updates))
         {
             var name = ecosystem is DependencyEcosystem.PyPI ? GitDiffParser.NormalizePythonPackageName(dependency) : dependency;
@@ -452,23 +423,94 @@ public sealed partial class GitCommitAnalyzer(
         return version;
     }
 
+    private async Task<(DependencyEcosystem Ecosystem, IDictionary<string, (bool Trusted, string? Version)> Dependencies)> GetDependencyTrustCoreAsync(
+        RepositoryId repository,
+        string? reference,
+        string sha,
+        string commitMessage,
+        Func<CancellationToken, Task<string?>> diff,
+        CancellationToken cancellationToken)
+    {
+        var ecosystem = ParseEcosystem(reference);
+
+        if (ecosystem is DependencyEcosystem.Unknown or DependencyEcosystem.Unsupported)
+        {
+            return (ecosystem, new Dictionary<string, (bool Trusted, string? Version)>(0));
+        }
+
+        var dependencies = await GetDependencyTrustAsync(
+            repository,
+            reference,
+            sha,
+            commitMessage,
+            diff,
+            ecosystem,
+            stopAfterFirstUntrustedDependency: false,
+            cancellationToken);
+
+        return (ecosystem, dependencies);
+    }
+
+    private async Task<bool> IsTrustedDependencyUpdateCoreAsync(
+        RepositoryId repository,
+        string? reference,
+        string sha,
+        string commitMessage,
+        Func<CancellationToken, Task<string?>> diff,
+        CancellationToken cancellationToken)
+    {
+        var ecosystem = ParseEcosystem(reference);
+
+        if (ecosystem is DependencyEcosystem.Unknown or DependencyEcosystem.Unsupported)
+        {
+            return false;
+        }
+
+        var dependencies = await GetDependencyTrustAsync(
+            repository,
+            reference,
+            sha,
+            commitMessage,
+            diff,
+            ecosystem,
+            stopAfterFirstUntrustedDependency: true,
+            cancellationToken);
+
+        bool isTrusted = dependencies.Count > 0 && dependencies.Values.All((p) => p.Trusted);
+
+        if (isTrusted)
+        {
+            Log.TrustedDependenciesUpdated(
+                logger,
+                sha,
+                repository,
+                dependencies.Count);
+        }
+
+        return isTrusted;
+    }
+
     private async Task<Dictionary<string, (bool Trusted, string? Version)>> GetDependencyTrustAsync(
         RepositoryId repository,
         string? reference,
         string sha,
         string commitMessage,
-        string? diff,
+        Func<CancellationToken, Task<string?>> diff,
         DependencyEcosystem ecosystem,
         bool stopAfterFirstUntrustedDependency,
         CancellationToken cancellationToken)
     {
+        Task<string?>? diffTask = null;
+
+        Task<string?> GetDiffAsync() => diffTask ??= diff(cancellationToken);
+
         var dependencies = ParseDependencies(commitMessage);
 
         // Renovate updates for just the digest do not contain any commit metadata
         if (dependencies.Count < 1 &&
-            diff is not null &&
             ecosystem is DependencyEcosystem.Docker &&
-            GitDiffParser.TryParseUpdatedPackages(diff, ecosystem, out var updates))
+            await GetDiffAsync() is { } dockerDiff &&
+            GitDiffParser.TryParseUpdatedPackages(dockerDiff, ecosystem, out var updates))
         {
             dependencies = [.. updates.Select((p) => new DependencyUpdate(p.Key, p.Value.To, GetUpdateType(p.Value.From, p.Value.To), p.Value.From))];
         }
@@ -577,7 +619,6 @@ public sealed partial class GitCommitAnalyzer(
                     version,
                     reference,
                     commitMessage,
-                    diff,
                     cancellationToken);
 
                 dependencyTrust[dependency] = (trusted, version);
@@ -678,7 +719,6 @@ public sealed partial class GitCommitAnalyzer(
             string? version,
             string? reference,
             string commitMessage,
-            string? diff,
             CancellationToken cancellationToken)
         {
             if (ecosystem is DependencyEcosystem.Unknown or DependencyEcosystem.Unsupported)
@@ -695,7 +735,7 @@ public sealed partial class GitCommitAnalyzer(
                 publishers.Count > 0 &&
                 registriesForEcosystem.Count > 0;
 
-            string? resolvedVersion = version ?? TryGetDependencyVersion(ecosystem, dependency, commitMessage, diff);
+            string? resolvedVersion = version ?? await TryGetDependencyVersionAsync(ecosystem, dependency, commitMessage, GetDiffAsync);
 
             if (string.IsNullOrWhiteSpace(resolvedVersion))
             {

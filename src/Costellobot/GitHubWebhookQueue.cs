@@ -3,4 +3,7 @@
 
 namespace MartinCostello.Costellobot;
 
-public sealed class GitHubWebhookQueue : ChannelQueue<GitHubEvent>;
+public sealed class GitHubWebhookQueue : ChannelQueue<ReceivedWebhook>
+{
+    protected override bool HasConsumers => false;
+}

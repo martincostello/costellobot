@@ -19,17 +19,16 @@ public sealed partial class PullRequestAnalyzer(
         string pullRequestUrl,
         CancellationToken cancellationToken)
     {
-        (var commit, var diff) = await GetCommitAndDiffAsync(
-            repository,
-            pullRequestHeadSha,
-            pullRequestUrl,
-            cancellationToken);
+        var commit = await context.InstallationClient.Repository.Commit.Get(
+            repository.Owner,
+            repository.Name,
+            pullRequestHeadSha);
 
         return await commitAnalyzer.GetDependencyTrustAsync(
             repository,
             pullRequestHeadRef,
             commit,
-            diff,
+            (token) => GetDiffAsync(pullRequestUrl, token),
             cancellationToken);
     }
 
@@ -86,36 +85,17 @@ public sealed partial class PullRequestAnalyzer(
         string pullRequestUrl,
         CancellationToken cancellationToken)
     {
-        (var commit, var diff) = await GetCommitAndDiffAsync(
-            repository,
-            pullRequestHeadSha,
-            pullRequestUrl,
-            cancellationToken);
+        var commit = await context.InstallationClient.Repository.Commit.Get(
+            repository.Owner,
+            repository.Name,
+            pullRequestHeadSha);
 
         return await commitAnalyzer.IsTrustedDependencyUpdateAsync(
             repository,
             pullRequestHeadRef,
             commit,
-            diff,
+            (token) => GetDiffAsync(pullRequestUrl, token),
             cancellationToken);
-    }
-
-    private async Task<(GitHubCommit Commit, string? Diff)> GetCommitAndDiffAsync(
-        RepositoryId repository,
-        string commitSha,
-        string diffUrl,
-        CancellationToken cancellationToken)
-    {
-        var commitTask = context.InstallationClient.Repository.Commit.Get(
-            repository.Owner,
-            repository.Name,
-            commitSha);
-
-        var diffTask = GetDiffAsync(diffUrl, cancellationToken);
-
-        await Task.WhenAll(commitTask, diffTask);
-
-        return (await commitTask, await diffTask);
     }
 
     private async Task<string?> GetDiffAsync(

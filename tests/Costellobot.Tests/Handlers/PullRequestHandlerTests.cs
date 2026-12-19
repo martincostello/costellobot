@@ -41,7 +41,7 @@ public class PullRequestHandlerTests(AppFixture fixture, ITestOutputHelper outpu
     }
 
     [Fact]
-    public async Task Commit_And_Diff_Are_Requested_At_The_Same_Time()
+    public async Task Diff_Is_Not_Requested_If_It_Is_Not_Needed()
     {
         // Arrange
         Fixture.ApprovePullRequests();
@@ -49,25 +49,15 @@ public class PullRequestHandlerTests(AppFixture fixture, ITestOutputHelper outpu
         var driver = PullRequestDriver.ForDependabot()
             .WithCommitMessage(TrustedCommitMessage());
 
-        var commitRequested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var diffRequested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        // Each request only completes once the other one has started, so if
-        // they are made one after the other then neither will ever get there.
-        var timeout = TimeSpan.FromSeconds(1);
+        int diffRequests = 0;
 
         RegisterGetAccessToken();
         RegisterCommitAndDiff(
             driver,
-            async (_) =>
+            onDiffRequest: (_) =>
             {
-                commitRequested.TrySetResult();
-                await diffRequested.Task.WaitAsync(timeout, CancellationToken);
-            },
-            async (_) =>
-            {
-                diffRequested.TrySetResult();
-                await commitRequested.Task.WaitAsync(timeout, CancellationToken);
+                Interlocked.Increment(ref diffRequests);
+                return Task.CompletedTask;
             });
         RegisterDependabotConfiguration(driver);
 
@@ -80,6 +70,9 @@ public class PullRequestHandlerTests(AppFixture fixture, ITestOutputHelper outpu
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         await pullRequestApproved.Task.WaitAsync(ResultTimeout, CancellationToken);
+
+        // The dependencies are trusted by their names, so the diff is not needed to determine their versions
+        diffRequests.ShouldBe(0);
     }
 
     [Fact]

@@ -11,6 +11,8 @@ namespace MartinCostello.Costellobot;
 
 public static class TelemetryExtensions
 {
+    private const int MetricCardinalityLimit = 500;
+
     public static void AddTelemetry(this IHostApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -28,6 +30,7 @@ public static class TelemetryExtensions
                 metrics.SetResourceBuilder(ApplicationTelemetry.ResourceBuilder)
                        .AddHttpClientInstrumentation()
                        .AddProcessInstrumentation()
+                       .AddView(static (_) => new MetricStreamConfiguration() { CardinalityLimit = MetricCardinalityLimit })
                        .SetExemplarFilter(ExemplarFilterType.TraceBased);
             })
             .WithTracing((tracing) =>
