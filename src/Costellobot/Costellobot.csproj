@@ -6,6 +6,7 @@
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
     <InvariantGlobalization>false</InvariantGlobalization>
     <PublishAot>false</PublishAot>
+    <PublishReadyToRun>true</PublishReadyToRun>
     <PublishSelfContained>true</PublishSelfContained>
     <PyroscopeApplicationName>costellobot-martincostello</PyroscopeApplicationName>
     <RootNamespace>MartinCostello.Costellobot</RootNamespace>
