@@ -94,6 +94,40 @@ public class WebhookTests(HttpServerFixture fixture, ITestOutputHelper outputHel
     }
 
     [Fact]
+    public async Task Finding_Unknown_Webhook_Delivery_Stops_At_Last_Page()
+    {
+        // Arrange
+        var first = new WebhookDeliveryBuilder("issues", "opened", InstallationIdNumber, 456);
+        var second = new WebhookDeliveryBuilder("status");
+
+        RegisterWebhookDeliveriesForApp(first);
+
+        var browser = new BrowserFixture(OutputHelper);
+        await browser.WithPageAsync(async (page) =>
+        {
+            var app = await SignInAsync(page);
+
+            var deliveries = await app.DeliveriesAsync(AppName);
+
+            await deliveries.WaitForContentAsync();
+            await deliveries.WaitForWebhookCountAsync(1);
+
+            int firstPageRequests = 0;
+            int lastPageRequests = 0;
+
+            RegisterWebhookDeliveriesForApp([first], null, "v1_abc123", () => Interlocked.Increment(ref firstPageRequests));
+            RegisterWebhookDeliveriesForApp([second], "v1_abc123", null, () => Interlocked.Increment(ref lastPageRequests));
+
+            // Act
+            await deliveries.FindUnknownDeliveryAsync(Guid.NewGuid().ToString());
+
+            // Assert
+            lastPageRequests.ShouldBe(1);
+            firstPageRequests.ShouldBe(2); // Once for the search and once to display the list after being redirected
+        });
+    }
+
+    [Fact]
     public async Task Can_View_Webhook_Delivery()
     {
         // Arrange

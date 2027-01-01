@@ -74,7 +74,8 @@ public abstract class UITests(HttpServerFixture fixture, ITestOutputHelper outpu
     protected void RegisterWebhookDeliveriesForApp(
         IList<WebhookDeliveryBuilder> deliveries,
         string? cursor = null,
-        string? nextCursor = null)
+        string? nextCursor = null,
+        Action? onRequest = null)
     {
         var builder = CreateDefaultBuilder()
             .Requests()
@@ -87,6 +88,11 @@ public abstract class UITests(HttpServerFixture fixture, ITestOutputHelper outpu
         if (nextCursor is not null)
         {
             builder.WithResponseHeader("Link", $"<https://api.github.com/app/hook/deliveries?per_page=100&cursor={nextCursor}>; rel=\"next\"");
+        }
+
+        if (onRequest is not null)
+        {
+            builder.WithInterceptionCallback((_) => onRequest());
         }
 
         builder.RegisterWith(Fixture.Interceptor);
