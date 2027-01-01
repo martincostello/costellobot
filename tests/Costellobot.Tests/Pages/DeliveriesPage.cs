@@ -24,6 +24,18 @@ public sealed class DeliveriesPage(IPage page) : AppPage(page)
         return page;
     }
 
+    public async Task FindUnknownDeliveryAsync(string deliveryId)
+    {
+        await Page.FillAsync(Selectors.FindDeliveryInput, deliveryId);
+
+        // The user is redirected back to the list of deliveries if the delivery is not found
+        await Page.RunAndWaitForResponseAsync(
+            () => Page.ClickAsync(Selectors.FindDeliveryButton),
+            (response) => response.Request.Method is "GET" && response.Url.Contains("/deliveries/", StringComparison.Ordinal));
+
+        await WaitForContentAsync();
+    }
+
     public async Task WaitForContentAsync()
         => await Page.WaitForSelectorAsync(Selectors.DeliveriesContent);
 

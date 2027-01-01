@@ -122,7 +122,7 @@ public sealed class AzureTableTrustStore(TableServiceClient client) : ITrustStor
 
     private static (string PartitionKey, string RowKey) GetKeys(DependencyEcosystem ecosystem, string id, string version)
     {
-        var partitionKey = ecosystem.ToString().ToUpperOrdinal();
+        var partitionKey = GetPartitionKey(ecosystem);
 
         var normalizedId = Normalize(id);
         var normalizedVersion = Normalize(version);
@@ -131,6 +131,9 @@ public sealed class AzureTableTrustStore(TableServiceClient client) : ITrustStor
 
         static string Normalize(string value) => value.ToUpperOrdinal().Replace('/', '~').Trim();
     }
+
+    private static string GetPartitionKey(DependencyEcosystem ecosystem)
+        => ecosystem.ToString().ToUpperOrdinal();
 
     /// <summary>
     /// Gets whether coordinates in the specified ecosystem can differ only by case (for example
@@ -196,10 +199,10 @@ public sealed class AzureTableTrustStore(TableServiceClient client) : ITrustStor
         Func<TrustEntity, T> selector,
         CancellationToken cancellationToken)
     {
-        var ecosystemName = ecosystem.ToString();
+        var partitionKey = GetPartitionKey(ecosystem);
 
         var table = GetClient(tableName);
-        var query = table.QueryAsync<TrustEntity>((p) => p.DependencyEcosystem == ecosystemName, cancellationToken: cancellationToken);
+        var query = table.QueryAsync<TrustEntity>((p) => p.PartitionKey == partitionKey, cancellationToken: cancellationToken);
 
         var results = new List<T>();
 

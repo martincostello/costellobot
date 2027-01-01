@@ -152,6 +152,8 @@ public class AzureTableTrustStoreTests
         var actual = await target.GetDeniedAsync(ecosystem, TestContext.Current.CancellationToken);
 
         // Assert
+        AssertQueriedByPartitionKey(table, "NUGET");
+
         actual.ShouldNotBeNull();
         actual.ShouldNotBeEmpty();
         actual.ShouldContain(new DeniedDependency("Humanizer.Core", "2.14.2") { DeniedAt = new(2025, 02, 23, 12, 34, 55, TimeSpan.Zero) });
@@ -201,6 +203,8 @@ public class AzureTableTrustStoreTests
         var actual = await target.GetTrustAsync(ecosystem, TestContext.Current.CancellationToken);
 
         // Assert
+        AssertQueriedByPartitionKey(table, "NUGET");
+
         actual.ShouldNotBeNull();
         actual.ShouldNotBeEmpty();
         actual.ShouldContain(new TrustedDependency("Polly", "8.5.2") { TrustedAt = new(2025, 02, 23, 12, 34, 55, TimeSpan.Zero) });
@@ -373,6 +377,15 @@ public class AzureTableTrustStoreTests
 
         // Act and Assert
         await Should.NotThrowAsync(() => target.TrustAsync(ecosystem, id, version, TestContext.Current.CancellationToken));
+    }
+
+    private static void AssertQueriedByPartitionKey(TableClient table, string expected)
+    {
+        table.Received(1).QueryAsync(
+            Arg.Is<Expression<Func<TrustEntity, bool>>>((p) => TableClient.CreateQueryFilter(p) == $"PartitionKey eq '{expected}'"),
+            Arg.Any<int?>(),
+            Arg.Any<IEnumerable<string>>(),
+            Arg.Any<CancellationToken>());
     }
 
     private static async IAsyncEnumerable<Page<TrustEntity>> Pages(IEnumerable<Page<TrustEntity>> pages)

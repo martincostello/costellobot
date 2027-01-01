@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace MartinCostello.Costellobot;
 
 /// <summary>
-/// A helper that caches compiled <see cref="Regex"/> instances for patterns that are not known at compile-time.
+/// A helper that caches <see cref="Regex"/> instances for patterns that are not known at compile-time.
 /// </summary>
 internal static class RegexCache
 {
@@ -19,7 +19,7 @@ internal static class RegexCache
     private static readonly ConcurrentDictionary<(string Pattern, RegexOptions Options, TimeSpan Timeout), Regex> Cache = new();
 
     /// <summary>
-    /// Gets a compiled <see cref="Regex"/> for the specified pattern, options and timeout, reusing a
+    /// Gets a <see cref="Regex"/> for the specified pattern, options and timeout, reusing a
     /// previously created instance for the same combination if one is already cached.
     /// </summary>
     /// <param name="pattern">The regular expression pattern.</param>
@@ -30,8 +30,6 @@ internal static class RegexCache
     /// </returns>
     public static Regex GetOrAdd(string pattern, RegexOptions options, TimeSpan timeout)
     {
-        options |= RegexOptions.Compiled;
-
         var key = (pattern, options, timeout);
 
         if (Cache.TryGetValue(key, out var cached))

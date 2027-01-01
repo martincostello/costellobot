@@ -214,6 +214,11 @@ public static class AdminEndpoints
                             routeValues["id"] = item.Id;
                             return Results.RedirectToRoute(DeliveryRoute, routeValues);
                         }
+
+                        if (cursor is null)
+                        {
+                            break;
+                        }
                     }
                 }
 
